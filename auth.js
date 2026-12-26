@@ -62,8 +62,41 @@ function addAccountUI(){
 }
 
 window.deleteTutorStudent=async id=>{if((active.id!=="admin"&&active.role!=="admin")||sessionStorage.getItem(ADMIN_UNLOCK)!=="yes")return;const u=profileStore.users.find(x=>x.id===id);if(!u||u.id==="admin"||u.role==="admin")return;const adminRec=authUsers.find(x=>x.id==="admin");if(!adminRec?.hash||!adminRec.salt){alert("Admin password నమోదు కాలేదు. ముందుగా Admin Panel‌లో పాస్‌వర్డ్ సెట్ చేయండి.");return;}const vals=await appDialog("Admin Password Required / అడ్మిన్ పాస్‌వర్డ్",[{label:"Enter Admin password",type:"password",minLength:1}],"మీరు "+u.name+" ఖాతాను తొలగించబోతున్నారు. నిర్ధారణ కోసం Admin password నమోదు చేయండి.");if(!vals)return;if(await hash(vals[0],adminRec.salt)!==adminRec.hash){alert("Admin password తప్పు. ఖాతా తొలగించలేదు.");return;}profileStore.users=profileStore.users.filter(x=>x.id!==id);authUsers=authUsers.filter(x=>x.id!==id);saveProfiles();saveAuth();if(typeof window.refreshAdminPanel==="function")window.refreshAdminPanel();const list=$("accountChooser");if(list){list.remove();addAccountUI();}};
+function appConfirm(title,message){
+ return new Promise(resolve=>{
+  $("tutorInAppDialog")?.remove();
+  const shade=document.createElement("div");shade.id="tutorInAppDialog";shade.className="tutor-modal-shade";
+  const card=document.createElement("section");card.className="tutor-modal-card";
+  const mark=document.createElement("div");mark.className="tutor-modal-icon";mark.textContent="⚠️";
+  const h=document.createElement("h2");h.textContent=title;
+  const p=document.createElement("p");p.textContent=message;
+  const actions=document.createElement("div");actions.className="tutor-modal-actions";
+  const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary";cancel.textContent="వద్దు";
+  const yes=document.createElement("button");yes.type="button";yes.className="danger";yes.textContent="అవును, తొలగించు";
+  actions.append(cancel,yes);card.append(mark,h,p,actions);shade.append(card);document.body.append(shade);
+  const finish=v=>{shade.remove();resolve(v);};cancel.onclick=()=>finish(false);yes.onclick=()=>finish(true);shade.onclick=e=>{if(e.target===shade)finish(false);};
+ });
+}
 function addStudentSelfTools(){
- if(active.role!=="student")return;const drawer=$("profileDrawer");if(!drawer)return;const sec=makeSection("myAccountTools","My Account / నా అకౌంట్");const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="Delete my account / నా అకౌంట్ తొలగించు";const status=document.createElement("p");del.onclick=async()=>{const rec=authUsers.find(x=>x.id===active.id);if(rec?.hash){const p=prompt("మీ పాస్‌వర్డ్ నమోదు చేయండి:");if(p===null)return;if(await hash(p,rec.salt)!==rec.hash){note(status,"పాస్‌వర్డ్ తప్పు. తొలగించలేదు.");return;}}if(!confirm("మీ అకౌంట్ మరియు దాని మొత్తం ప్రోగ్రెస్ శాశ్వతంగా తొలగించాలా?"))return;profileStore.users=profileStore.users.filter(x=>x.id!==active.id);authUsers=authUsers.filter(x=>x.id!==active.id);saveProfiles();saveAuth();profileStore.activeId="admin";sessionStorage.setItem(ACTIVE_SESSION,"admin");saveProfiles();location.reload();};sec.append(del,status);drawer.append(sec);
+ if(active.role!=="student")return;
+ const drawer=$("profileDrawer");if(!drawer)return;
+ const sec=makeSection("myAccountTools","My Account / నా అకౌంట్");
+ const info=document.createElement("p");info.textContent="మీ ఖాతాను తొలగిస్తే మీ పేరు మరియు మొత్తం ప్రోగ్రెస్ ఈ పరికరం నుంచి శాశ్వతంగా తొలగిపోతాయి.";
+ const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="ఖాతాను తొలగించు / Delete my account";del.style.cssText="width:100%;min-height:48px;margin-top:8px";
+ const status=document.createElement("p");status.className="profile-message";status.setAttribute("role","status");
+ del.onclick=async()=>{del.disabled=true;try{
+  const rec=authUsers.find(x=>x.id===active.id);
+  if(rec?.hash){
+   const vals=await appDialog("🔐 పాస్‌వర్డ్ ధృవీకరణ",[{label:"మీ ఖాతా పాస్‌వర్డ్ నమోదు చేయండి",type:"password",minLength:1,placeholder:"పాస్‌వర్డ్"}],"భద్రత కోసం మీ పాస్‌వర్డ్‌ను మళ్లీ నమోదు చేయండి.");
+   if(!vals)return;
+   if(await hash(vals[0],rec.salt)!==rec.hash){note(status,"పాస్‌వర్డ్ తప్పు. ఖాతా తొలగించలేదు.");return;}
+  }
+  const ok=await appConfirm("ఖాతాను శాశ్వతంగా తొలగించాలా?","మీ ఖాతా, పాస్‌వర్డ్ రికార్డు మరియు నేర్చుకున్న ప్రోగ్రెస్ తొలగిపోతాయి. ఈ చర్యను వెనక్కి తీసుకోలేరు.");
+  if(!ok)return;
+  profileStore.users=profileStore.users.filter(x=>x.id!==active.id);authUsers=authUsers.filter(x=>x.id!==active.id);saveProfiles();saveAuth();
+  profileStore.activeId="admin";sessionStorage.setItem(ACTIVE_SESSION,"admin");saveProfiles();location.reload();
+ }catch(err){console.error("Student self-delete failed",err);note(status,"తొలగించలేకపోయాం. మళ్లీ ప్రయత్నించండి.");}finally{del.disabled=false;}};
+ sec.append(info,del,status);drawer.append(sec);
 }
 document.body.classList.remove("auth-required");
 $("authGate")?.remove();
