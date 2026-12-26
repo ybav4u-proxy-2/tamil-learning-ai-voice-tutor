@@ -115,9 +115,21 @@ function rookiePoint(e){const r=rookieCanvas.getBoundingClientRect();return{x:e.
 const pad=$("rookiePad");pad.addEventListener("pointerdown",e=>{if(level!=="rookie")return;e.preventDefault();rookieDrawing=true;rookieHasInk=true;pad.setPointerCapture(e.pointerId);const p=rookiePoint(e);rookieInkCtx.beginPath();rookieInkCtx.moveTo(p.x,p.y);});pad.addEventListener("pointermove",e=>{if(!rookieDrawing)return;e.preventDefault();const p=rookiePoint(e);rookieInkCtx.lineTo(p.x,p.y);rookieInkCtx.stroke();drawRookieGuide();});const stopRookieDraw=()=>{rookieDrawing=false;if(rookieInkCtx)rookieInkCtx.beginPath();};pad.addEventListener("pointerup",stopRookieDraw);pad.addEventListener("pointercancel",stopRookieDraw);window.addEventListener("resize",()=>{if(level==="rookie"&&!$("lesson").classList.contains("hidden"))resizeRookiePad();});
 $("togglePronunciation").onclick=()=>{pronunciationVisible=!pronunciationVisible;$("pronunciation").classList.toggle("hidden",!pronunciationVisible);$("togglePronunciation").setAttribute("aria-expanded",String(pronunciationVisible));$("revealIcon").textContent=pronunciationVisible?"🙈":"👁️";$("revealText").textContent=pronunciationVisible?"Hide":"Show";};
 $("listenBtn").onclick=async()=>{$("voiceStatus").textContent="🔊 తమిళ ఉచ్చారణ వినిపిస్తోంది…";const ok=await TamilVoiceTutor.speak(items[index].ta);$("voiceStatus").textContent=ok?"ఇప్పుడు మీరు కూడా పలకండి!":"ఈ పరికరంలో తమిళ వాయిస్ అందుబాటులో లేదు. ఫోన్‌లో Tamil Text-to-speech వాయిస్ జోడించండి.";};
-$("repeatBtn").onclick=()=>{
-stopRecognition();const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!SR){$("voiceStatus").textContent="ఈ బ్రౌజర్‌లో మాటలను గుర్తించే సదుపాయం లేదు. Chromeలో ప్రయత్నించండి లేదా Free Speaking Practiceలో టైప్ సమాధానం వాడండి.";return;}
+$("repeatBtn").onclick=async()=>{
+stopRecognition();
+$("voiceStatus").textContent="🎙️ మైక్రోఫోన్ సిద్ధమవుతోంది…";
+if(window.NativeVoice&&window.NativeVoice.isNative&&window.NativeVoice.isNative()){
+try{
+const transcript=await window.NativeVoice.listen();
+if(transcript)scoreTranscript(transcript);
+else $("voiceStatus").textContent="మీ మాటలు గుర్తించబడలేదు. మైక్ దగ్గరగా పెట్టి మళ్లీ ప్రయత్నించండి.";
+}catch(e){
+$("voiceStatus").textContent="మైక్ సమస్య: "+(e&&e.message?e.message:"తమిళ్ వాయిస్ గుర్తింపు ప్రారంభం కాలేదు.")+" App Permissionsలో Microphone అనుమతి ఉందో చూడండి.";
+}
+return;
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){$("voiceStatus").textContent="ఈ బ్రౌజర్‌లో మాటలను గుర్తించే సదుపాయం లేదు. Chromeలో ప్రయత్నించండి లేదా సమాధానాన్ని టైప్ చేయండి.";return;}
 try{const r=new SR();recognition=r;r.lang="ta-IN";r.continuous=false;r.interimResults=false;r.maxAlternatives=5;
 $("voiceStatus").textContent="🎙️ వింటున్నాను… తమిళ వాక్యాన్ని స్పష్టంగా చదవండి.";
 r.onresult=e=>{const choices=Array.from(e.results[0]||[]).map(x=>x.transcript).filter(Boolean);const best=choices.sort((a,b)=>similarity(b,items[index].ta)-similarity(a,items[index].ta))[0];if(best)scoreTranscript(best);else $("voiceStatus").textContent="మీ మాటలు గుర్తించలేకపోయాను. మళ్లీ ప్రయత్నించండి.";};
