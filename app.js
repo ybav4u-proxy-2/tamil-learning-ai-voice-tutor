@@ -30,6 +30,6 @@ $("repeatBtn").onclick=()=>{$("voiceStatus").textContent="మీరు వాక
 $("prevBtn").onclick=()=>{if(index>0){index--;render();}};
 $("nextBtn").onclick=()=>{if(index<items.length-1){index++;render();}else{saved.xp+=10;saved.done++;save();show("complete");}};
 $("homeBtn").onclick=()=>{buildCollections();show("home");};save();buildCollections();
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+if("serviceWorker"in navigator)window.addEventListener("load",async()=>{try{const registration=await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"});await registration.update();}catch(error){console.warn("Service worker update failed",error);}});
 let promptEvent;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptEvent=e;$("installBtn").classList.remove("hidden");});$("installBtn").onclick=async()=>{if(promptEvent){promptEvent.prompt();await promptEvent.userChoice;promptEvent=null;$("installBtn").classList.add("hidden");}};
 })();
