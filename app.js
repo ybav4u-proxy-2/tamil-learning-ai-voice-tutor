@@ -24,7 +24,7 @@ const sentences=document.createElement("div");sentences.className="collection-gr
 }
 function stopRecognition(){if(recognition){try{recognition.abort();}catch(e){}recognition=null;}}
 function startSet(title,list){stopRecognition();items=list;index=0;attempts=[];currentScore=null;$("activeTitle")&&($("activeTitle").textContent=title);render();show("lesson");}
-function normalize(s){return (s||"").normalize("NFC").toLowerCase().replace(/[\\p{P}\\p{S}\\s]/gu,"");}
+function normalize(s){return (s||"").normalize("NFC").toLowerCase().replace(/[\p{P}\p{S}\s]/gu,"");}
 function similarity(a,b){
 a=normalize(a);b=normalize(b);if(!a||!b)return 0;if(a===b)return 100;
 const prev=Array.from({length:b.length+1},(_,i)=>i);let row;
