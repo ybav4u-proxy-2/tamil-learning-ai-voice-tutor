@@ -8,6 +8,7 @@ on:
       - "app.js"
       - "course-data.js"
       - "lessons.js"
+      - "lesson-engine.js"
       - "voice-tutor.js"
       - "free-practice.js"
       - "style.css"
@@ -38,7 +39,7 @@ jobs:
       - name: Prepare web app
         run: |
           mkdir -p www
-          cp index.html app.js course-data.js lessons.js voice-tutor.js free-practice.js style.css icon.svg manifest.webmanifest www/
+          cp index.html app.js course-data.js lessons.js lesson-engine.js voice-tutor.js free-practice.js style.css icon.svg manifest.webmanifest www/
           cat > package.json <<'EOF'
           {
             "name": "tamil-learning-ai-voice-tutor-android",
