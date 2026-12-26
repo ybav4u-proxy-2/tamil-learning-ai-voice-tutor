@@ -1,9 +1,10 @@
 (()=>{
-const $=id=>document.getElementById(id);let level="beginner",items=[],index=0,pronunciationVisible=false;
+const $=id=>document.getElementById(id);
+let level="beginner",items=[],index=0,pronunciationVisible=false,recognition=null,attempts=[],currentScore=null;
 const saved=JSON.parse(localStorage.getItem("tutorProgress")||'{"xp":0,"done":0}');
 function save(){localStorage.setItem("tutorProgress",JSON.stringify(saved));$("xp").textContent=saved.xp;$("done").textContent=saved.done;}
 function show(id){["home","lesson","complete"].forEach(x=>$(x).classList.toggle("hidden",x!==id));window.scrollTo(0,0);}
-function card(title,desc,items){const b=document.createElement("button");b.className="course-item";const count=document.createElement("span");count.className="course-count";count.textContent=items.length+" పాఠాలు";const h=document.createElement("b");h.textContent=title;const p=document.createElement("small");p.textContent=desc;b.append(h,p,count);b.onclick=()=>startSet(title,items);return b;}
+function card(title,desc,list){const b=document.createElement("button");b.className="course-item";const count=document.createElement("span");count.className="course-count";count.textContent=list.length+" పాఠాలు";const h=document.createElement("b");h.textContent=title;const p=document.createElement("small");p.textContent=desc;b.append(h,p,count);b.onclick=()=>startSet(title,list);return b;}
 function buildCollections(){
 const root=$("courseCollections");root.replaceChildren();
 const levelTitle={beginner:"🌱 Beginner పాఠాలు",intermediate:"🌿 Intermediate పాఠాలు",advanced:"🚀 Advanced పాఠాలు"};
@@ -14,23 +15,50 @@ const a=document.createElement("div");a.className="collection-group";const ah=do
 const vowels=TUTOR_COURSE.alphabet.filter(x=>x[2]==="అచ్చులు").map(x=>({ta:x[0],say:x[1],te:"తమిళ అచ్చు",note:"అక్షరాన్ని గమనించి పలకండి."}));
 const cons=TUTOR_COURSE.alphabet.filter(x=>x[2]==="హల్లులు").map(x=>({ta:x[0],say:x[1],te:"తమిళ హల్లు",note:"ఈ హల్లును పలికి గుర్తుంచుకోండి."}));
 const combos=TUTOR_COURSE.combinations.map(x=>({ta:x[0],say:x[1],te:"உயிர்மெய் కలయిక",note:"హల్లు మరియు అచ్చు కలిసిన రూపం."}));
-a.append(card("12 తమిళ అచ్చులు","அ முதல் ஔ వరకు",vowels),card("18 తమిళ హల్లులు","மெய்யெழுத்துகள்",cons),card("உயிர்மெய் కలయికలు","க, கா, கி, கீ మొదలైనవి",combos));root.append(a);
+a.append(card("12 తమిళ అచ్చులు","அ முதல் ஔ வரை",vowels),card("18 తమిళ హల్లులు","மெய்யெழுத்துகள்",cons),card("உயிர்மெய் కలయికలు","க, கா, கி, கீ మొదలైనవి",combos));root.append(a);
 }
 const words=document.createElement("div");words.className="collection-group";const wh=document.createElement("h3");wh.textContent="📚 పదజాలం";words.append(wh);
 const vocab=TUTOR_COURSE.words.map(x=>({ta:x[0],say:x[1],te:x[2],note:"పదాన్ని వినండి, అర్థాన్ని గుర్తుంచుకోండి."}));words.append(card("రోజువారీ ముఖ్య పదాలు","కుటుంబం, ఇల్లు, ఆహారం, ప్రయాణం",vocab));root.append(words);
 const sentences=document.createElement("div");sentences.className="collection-group";const sh=document.createElement("h3");sh.textContent="💬 వాక్యాల సాధన";sentences.append(sh);
 ["beginner","intermediate","advanced"].forEach(l=>{const arr=TUTOR_COURSE.sentences.filter(x=>x[3]===l).map(x=>({ta:x[0],say:x[1],te:x[2],note:"వాక్యాన్ని ముందుగా వినండి. తర్వాత మీరే పలకండి."}));sentences.append(card(({beginner:"ప్రాథమిక వాక్యాలు",intermediate:"మధ్యస్థ వాక్యాలు",advanced:"ఉన్నత వాక్యాలు"})[l],arr.length+" వాక్యాలు",arr));});root.append(sentences);
 }
-function startSet(title,list){items=list;index=0;$("activeTitle")&&($("activeTitle").textContent=title);render();show("lesson");}
-function render(){const x=items[index];pronunciationVisible=false;$("pronunciation").classList.add("hidden");$("togglePronunciation").setAttribute("aria-expanded","false");$("revealIcon").textContent="👁️";$("revealText").textContent="Show";$("lessonStep").textContent="LESSON • "+(index+1)+" / "+items.length;$("phrase").textContent=x.ta;$("pronunciation").textContent=x.say;$("meaning").textContent=x.te;$("explanation").textContent=x.note;$("progressBar").style.width=((index+1)/items.length*100)+"%";$("prevBtn").disabled=index===0;$("prevBtn").style.opacity=index===0?".45":"1";$("voiceStatus").textContent="తమిళ ఉచ్చారణ వినండి, తర్వాత మీరే పలకండి.";}
+function stopRecognition(){if(recognition){try{recognition.abort();}catch(e){}recognition=null;}}
+function startSet(title,list){stopRecognition();items=list;index=0;attempts=[];currentScore=null;$("activeTitle")&&($("activeTitle").textContent=title);render();show("lesson");}
+function normalize(s){return (s||"").normalize("NFC").toLowerCase().replace(/[\\p{P}\\p{S}\\s]/gu,"");}
+function similarity(a,b){
+a=normalize(a);b=normalize(b);if(!a||!b)return 0;if(a===b)return 100;
+const prev=Array.from({length:b.length+1},(_,i)=>i);let row;
+for(let i=1;i<=a.length;i++){row=[i];for(let j=1;j<=b.length;j++)row[j]=Math.min(row[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));for(let j=0;j<row.length;j++)prev[j]=row[j];}
+return Math.round((1-(prev[b.length]/Math.max(a.length,b.length)))*100);
+}
+function scoreTranscript(transcript){
+const expected=items[index].ta;const score=similarity(transcript,expected);currentScore={transcript,score,passed:score>=55};
+const old=attempts[index];if(!old||score>old.score)attempts[index]=currentScore;
+$("voiceStatus").textContent=(score>=55?"✅ బాగా పలికారు!":"🔁 మరోసారి ప్రయత్నించండి.")+" గుర్తించిన మాటలు: "+transcript+" • స్కోర్: "+score+"/100";
+}
+function render(){const x=items[index];stopRecognition();currentScore=null;pronunciationVisible=false;$("pronunciation").classList.add("hidden");$("togglePronunciation").setAttribute("aria-expanded","false");$("revealIcon").textContent="👁️";$("revealText").textContent="Show";$("lessonStep").textContent="LESSON • "+(index+1)+" / "+items.length;$("phrase").textContent=x.ta;$("pronunciation").textContent=x.say;$("meaning").textContent=x.te;$("explanation").textContent=x.note;$("progressBar").style.width=((index+1)/items.length*100)+"%";$("prevBtn").disabled=index===0;$("prevBtn").style.opacity=index===0?".45":"1";$("voiceStatus").textContent="🔊 వాక్యాన్ని వినండి. తర్వాత ‘విని పలకండి’ నొక్కి తమిళంలో చదవండి.";}
 document.querySelectorAll(".level").forEach(b=>b.addEventListener("click",()=>{level=b.dataset.level;document.querySelectorAll(".level").forEach(x=>x.classList.toggle("selected",x===b));buildCollections();}));
-$("backBtn").onclick=()=>show("home");
+$("backBtn").onclick=()=>{stopRecognition();show("home");};
 $("togglePronunciation").onclick=()=>{pronunciationVisible=!pronunciationVisible;$("pronunciation").classList.toggle("hidden",!pronunciationVisible);$("togglePronunciation").setAttribute("aria-expanded",String(pronunciationVisible));$("revealIcon").textContent=pronunciationVisible?"🙈":"👁️";$("revealText").textContent=pronunciationVisible?"Hide":"Show";};
 $("listenBtn").onclick=async()=>{$("voiceStatus").textContent="🔊 తమిళ ఉచ్చారణ వినిపిస్తోంది…";const ok=await TamilVoiceTutor.speak(items[index].ta);$("voiceStatus").textContent=ok?"ఇప్పుడు మీరు కూడా పలకండి!":"ఈ పరికరంలో తమిళ వాయిస్ అందుబాటులో లేదు. ఫోన్‌లో Tamil Text-to-speech వాయిస్ జోడించండి.";};
-$("repeatBtn").onclick=()=>{$("voiceStatus").textContent="మీరు వాక్యాన్ని గట్టిగా పలకండి. మైక్రోఫోన్ ద్వారా ఆటోమేటిక్ స్కోరింగ్ తదుపరి దశలో చేర్చబడుతుంది.";};
+$("repeatBtn").onclick=()=>{
+stopRecognition();const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){$("voiceStatus").textContent="ఈ బ్రౌజర్‌లో మాటలను గుర్తించే సదుపాయం లేదు. Chromeలో ప్రయత్నించండి లేదా Free Speaking Practiceలో టైప్ సమాధానం వాడండి.";return;}
+try{const r=new SR();recognition=r;r.lang="ta-IN";r.continuous=false;r.interimResults=false;r.maxAlternatives=5;
+$("voiceStatus").textContent="🎙️ వింటున్నాను… తమిళ వాక్యాన్ని స్పష్టంగా చదవండి.";
+r.onresult=e=>{const choices=Array.from(e.results[0]||[]).map(x=>x.transcript).filter(Boolean);const best=choices.sort((a,b)=>similarity(b,items[index].ta)-similarity(a,items[index].ta))[0];if(best)scoreTranscript(best);else $("voiceStatus").textContent="మీ మాటలు గుర్తించలేకపోయాను. మళ్లీ ప్రయత్నించండి.";};
+r.onerror=e=>{const msgs={"not-allowed":"మైక్రోఫోన్ అనుమతి ఇవ్వండి: Chrome → Site settings → Microphone → Allow.","service-not-allowed":"ఈ పరికరంలో Tamil Speech Recognition సేవ అందుబాటులో లేదు.","no-speech":"మాట వినిపించలేదు. మైక్ దగ్గరగా పెట్టి మళ్లీ చదవండి.","network":"మాట గుర్తించడానికి ఇంటర్నెట్ కనెక్షన్ అవసరం.","audio-capture":"మైక్రోఫోన్‌ను మరో యాప్ ఉపయోగిస్తోంది.","language-not-supported":"ఈ బ్రౌజర్‌లో Tamil (India) గుర్తింపు మద్దతు లేదు."};$("voiceStatus").textContent=msgs[e.error]||("మైక్ సమస్య: "+e.error+". మళ్లీ ప్రయత్నించండి.");recognition=null;};
+r.onend=()=>{recognition=null;};r.start();
+}catch(e){recognition=null;$("voiceStatus").textContent="మైక్ ప్రారంభం కాలేదు. Chromeలో మైక్రోఫోన్ అనుమతిని పరిశీలించండి.";}
+};
 $("prevBtn").onclick=()=>{if(index>0){index--;render();}};
-$("nextBtn").onclick=()=>{if(index<items.length-1){index++;render();}else{saved.xp+=10;saved.done++;save();show("complete");}};
-$("homeBtn").onclick=()=>{buildCollections();show("home");};save();buildCollections();
+$("nextBtn").onclick=()=>{stopRecognition();if(index<items.length-1){index++;render();}else{
+const attempted=attempts.filter(Boolean);const avg=attempted.length?Math.round(attempted.reduce((s,x)=>s+x.score,0)/attempted.length):0;const passed=attempted.filter(x=>x.passed).length;
+saved.xp+=10+passed;saved.done++;save();
+$("complete").querySelector("p").textContent="మీరు "+items.length+" పాఠాల్లో "+attempted.length+" పాఠాలకు వాయిస్ స్కోర్ పొందారు. సగటు స్కోర్: "+avg+"/100. బాగా పలికినవి: "+passed+".";
+$("complete").querySelector(".xp-award").textContent="⭐ +"+(10+passed)+" XP  •  "+avg+"/100";show("complete");
+}};
+$("homeBtn").onclick=()=>{stopRecognition();buildCollections();show("home");};save();buildCollections();
 if("serviceWorker"in navigator)window.addEventListener("load",async()=>{try{const registration=await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"});await registration.update();}catch(error){console.warn("Service worker update failed",error);}});
 let promptEvent;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptEvent=e;$("installBtn").classList.remove("hidden");});$("installBtn").onclick=async()=>{if(promptEvent){promptEvent.prompt();await promptEvent.userChoice;promptEvent=null;$("installBtn").classList.add("hidden");}};
 })();
