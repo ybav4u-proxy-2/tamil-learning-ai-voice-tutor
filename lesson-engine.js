@@ -42,8 +42,8 @@
     target.sets.sort((a,b)=>{
       if(!a.generated&&!b.generated)return 0;
       if(!a.generated)return -1;if(!b.generated)return 1;
-      const da=Number((a.title.match(/Day (\\d+)/)||[])[1]||0);
-      const db=Number((b.title.match(/Day (\\d+)/)||[])[1]||0);
+      const da=Number((a.title.match(/Day (\d+)/)||[])[1]||0);
+      const db=Number((b.title.match(/Day (\d+)/)||[])[1]||0);
       return ((da-1-today+365)%365)-((db-1-today+365)%365);
     });
   });
