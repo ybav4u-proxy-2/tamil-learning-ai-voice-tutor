@@ -53,6 +53,6 @@ $("profileCreateRow")?.classList.add("hidden");
 const legacySelect=$("profileSelect");if(legacySelect){legacySelect.disabled=true;legacySelect.closest(".profile-row")?.classList.add("hidden");}
 const tools=document.querySelector(".profile-tools");if(tools){tools.replaceChildren();const label=document.createElement("span");label.textContent=active.name+(active.role==="admin"?" · Admin":"");tools.append(label);}
 addAccountUI();addStudentSelfTools();
-if(active.role!=="admin")$("adminTabButton")?.classList.add("hidden");
-if(active.role==="admin"&&sessionStorage.getItem(ADMIN_UNLOCK)==="yes"){$("adminTabButton")?.classList.remove("hidden");}
+$("adminTabButton")?.classList.remove("hidden");
+if(active.role==="admin"&&sessionStorage.getItem(ADMIN_UNLOCK)==="yes"){$("adminPanel")?.classList.remove("hidden");$("adminTabButton")?.setAttribute("aria-expanded","true");}
 })();
