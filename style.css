@@ -83,3 +83,29 @@ body.auth-required main,body.auth-required footer,body.auth-required .topbar,bod
 
 /* Polished in-app account confirmation and password dialogs */
 .tutor-modal-shade{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:18px;background:rgba(17,39,48,.62);backdrop-filter:blur(5px);animation:tutorFade .16s ease-out}.tutor-modal-card{width:min(100%,390px);box-sizing:border-box;padding:24px;border:1px solid #dce9e8;border-radius:24px;background:linear-gradient(160deg,#fff 0%,#f4fbfa 100%);box-shadow:0 24px 70px #102c3650;color:#253342;animation:tutorPop .2s ease-out}.tutor-modal-card h2{margin:8px 0;font-size:21px;color:#244b55}.tutor-modal-card p{font-size:14px;line-height:1.7;color:#60747b}.tutor-modal-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:#fff0e5;font-size:24px}.tutor-modal-actions{display:flex;gap:10px;margin-top:22px}.tutor-modal-actions button{flex:1;min-height:46px}.tutor-modal-card input{width:100%;box-sizing:border-box;padding:14px;border:1px solid #cbdcdd;border-radius:13px;background:#f8fbfb;font:inherit}.tutor-modal-card input:focus{outline:3px solid #b6dfd9;border-color:#159f91}@keyframes tutorFade{from{opacity:0}to{opacity:1}}@keyframes tutorPop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}#refreshAdminStats:disabled{opacity:.65;cursor:wait}
+
+
+/* Android/WebView safe-area and compact lesson layout */
+html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+main{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+#lesson.screen{margin-top:8px;margin-bottom:8px}
+#lesson h1{font-size:clamp(29px,6.8vw,46px);line-height:1.22;margin:8px 0 2px;letter-spacing:-.02em}
+#lesson .progress-track{margin:10px 0 16px;height:7px}
+#lesson .pronunciation-tools{margin:8px 0 2px}
+#lesson .pronunciation{margin:5px 0 12px;padding:8px 12px;font-size:17px;line-height:1.45}
+#lesson .meaning{padding:16px;margin:12px 0;border-radius:18px}
+#lesson .meaning h2{font-size:clamp(20px,5.2vw,25px);line-height:1.4;margin:6px 0}
+#lesson .meaning p{font-size:14px;margin:8px 0}
+#lesson .voice-actions{gap:9px}
+#lesson .voice-actions button{min-height:46px;padding:10px 12px}
+#lesson .status{font-size:12px;line-height:1.45;min-height:18px;margin:8px 0}
+#lesson .lesson-nav{margin-top:14px;padding-bottom:calc(10px + env(safe-area-inset-bottom));gap:10px}
+#lesson .lesson-nav button{min-height:46px;padding:10px 16px}
+@media(max-width:600px){
+  #lesson.screen{padding-left:14px;padding-right:14px}
+  #lesson h1{font-size:clamp(27px,6.3vw,39px);line-height:1.2}
+  #lesson .meaning{padding:14px;margin:10px 0}
+  #lesson .meaning h2{font-size:21px}
+  #lesson .lesson-nav{margin-top:10px}
+}
