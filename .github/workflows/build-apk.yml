@@ -53,6 +53,7 @@ jobs:
             "dependencies": {
               "@capacitor/core": "^7.4.3",
               "@capacitor/android": "^7.4.3",
+              "@capacitor/app": "^7.0.1",
               "@capacitor-community/text-to-speech": "^6.1.0",
               "@capacitor-community/speech-recognition": "^7.0.1"
             },
