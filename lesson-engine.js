@@ -25,7 +25,6 @@
   levels.forEach(level=>{
     const target=lessons[level];if(!target||!Array.isArray(target.sets))return;
     const pool=buildPool(level);if(pool.length<2)return;
-    const start=target.sets.length;
     for(let d=0;d<365;d++){
       const seed=hash(level+"-"+d+"-tamil-tutor");
       const ordered=shuffle(pool,seed);
