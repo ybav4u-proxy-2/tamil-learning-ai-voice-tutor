@@ -2,8 +2,40 @@
 const $=id=>document.getElementById(id);
 let level="beginner",items=[],index=0,pronunciationVisible=false,recognition=null,attempts=[],currentScore=null,perfectCelebrated=false;
 let rookieCanvas=null,rookieCtx=null,rookieInk=null,rookieInkCtx=null,rookieDrawing=false,rookieHasInk=false,rookieDpr=1;
-const saved=JSON.parse(localStorage.getItem("tutorProgress")||'{"xp":0,"done":0}');
-function save(){localStorage.setItem("tutorProgress",JSON.stringify(saved));$("xp").textContent=saved.xp;$("done").textContent=saved.done;}
+const PROFILE_KEY="tutorProfilesV1";
+let profileStore=JSON.parse(localStorage.getItem(PROFILE_KEY)||"null");
+if(!profileStore||!Array.isArray(profileStore.users)||!profileStore.users.length){
+ const legacy=JSON.parse(localStorage.getItem("tutorProgress")||'{"xp":0,"done":0}');
+ profileStore={activeId:"admin",users:[{id:"admin",name:"Admin",role:"admin",progress:legacy,createdAt:Date.now()}]};
+ localStorage.setItem(PROFILE_KEY,JSON.stringify(profileStore));
+}
+if(!profileStore.users.some(u=>u.role==="admin"))profileStore.users[0].role="admin";
+let activeProfile=profileStore.users.find(u=>u.id===profileStore.activeId)||profileStore.users[0];
+if(!activeProfile.progress)activeProfile.progress={xp:0,done:0};
+let saved=activeProfile.progress;
+function persistProfiles(){profileStore.activeId=activeProfile.id;localStorage.setItem(PROFILE_KEY,JSON.stringify(profileStore));}
+function save(){activeProfile.progress=saved;persistProfiles();$("xp").textContent=saved.xp;$("done").textContent=saved.done;refreshAdminPanel();}
+function refreshAdminPanel(){
+ const admin=activeProfile.role==="admin";
+ $("adminPanel").classList.toggle("hidden",!admin);
+ $("profileCreateRow").classList.toggle("hidden",!admin);
+ $("activeProfileLabel").textContent=activeProfile.name+(admin?" · Admin":"");
+ const select=$("profileSelect");select.replaceChildren();
+ profileStore.users.forEach(u=>{const o=document.createElement("option");o.value=u.id;o.textContent=u.name+(u.role==="admin"?" (Admin)":"");select.append(o);});
+ select.value=activeProfile.id;
+ $("xp").textContent=saved.xp||0;$("done").textContent=saved.done||0;
+ if(!admin)return;
+ const totals=profileStore.users.reduce((a,u)=>({xp:a.xp+Number(u.progress?.xp||0),done:a.done+Number(u.progress?.done||0)}),{xp:0,done:0});
+ $("adminUsers").textContent=profileStore.users.length;
+ $("adminLessons").textContent=Object.values(window.TUTOR_LESSONS||{}).reduce((n,l)=>n+(l.sets||[]).length,0);
+ $("adminXP").textContent=totals.xp;$("adminDone").textContent=totals.done;
+ const list=$("adminUserList");list.replaceChildren();
+ profileStore.users.forEach(u=>{const row=document.createElement("div");row.className="admin-user";const name=document.createElement("span");name.textContent=u.name+(u.role==="admin"?" · Admin":"");const stats=document.createElement("small");stats.textContent=(u.progress?.xp||0)+" XP · "+(u.progress?.done||0)+" పూర్తి";row.append(name,stats);list.append(row);});
+}
+$("profileSelect").addEventListener("change",e=>{const next=profileStore.users.find(u=>u.id===e.target.value);if(!next)return;activeProfile=next;saved=activeProfile.progress||{xp:0,done:0};activeProfile.progress=saved;persistProfiles();refreshAdminPanel();buildCollections();});
+$("addProfileBtn").addEventListener("click",()=>{if(activeProfile.role!=="admin")return;const name=$("newProfileName").value.trim();if(!name){$("profileMessage").textContent="ముందుగా యూజర్ పేరు నమోదు చేయండి.";return;}if(profileStore.users.some(u=>u.name.toLowerCase()===name.toLowerCase())){$("profileMessage").textContent="ఈ పేరు ఇప్పటికే ఉంది.";return;}const id="u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const user={id,name,role:"student",progress:{xp:0,done:0},createdAt:Date.now()};profileStore.users.push(user);activeProfile=user;saved=user.progress;$("newProfileName").value="";$("profileMessage").textContent=name+" ప్రొఫైల్ జోడించబడింది.";persistProfiles();refreshAdminPanel();buildCollections();});
+$("profileToggle").addEventListener("click",()=>{$("profileSelect").focus();$("profileSelect").scrollIntoView({behavior:"smooth",block:"center"});});
+$("refreshAdminStats").addEventListener("click",refreshAdminPanel);
 function show(id){["home","levelView","lesson","complete"].forEach(x=>$(x).classList.toggle("hidden",x!==id));window.scrollTo(0,0);}
 function openLevel(){show("levelView");const heading=$("levelHeading");heading.textContent=({rookie:"🔤 Rookie — తమిళ అక్షరాల పునాది",beginner:"🌱 Beginner — ప్రాథమిక పాఠాలు",intermediate:"🌿 Intermediate — మధ్యస్థ పాఠాలు",advanced:"🚀 Advanced — ఉన్నత పాఠాలు"})[level]||"పాఠాలు";const error=$("levelError");if(error){error.classList.add("hidden");error.textContent="";}try{buildCollections();if(!$("courseCollections").children.length)throw new Error("ఈ స్థాయికి పాఠాలు లేవు.");}catch(err){console.error("Level lesson loading failed:",err);if(error){error.textContent="పాఠాలు లోడ్ కాలేదు: "+(err&&err.message?err.message:"తెలియని సమస్య")+" — పేజీని Refresh చేసి మళ్లీ ప్రయత్నించండి.";error.classList.remove("hidden");}}}
 function card(title,desc,list){const b=document.createElement("button");b.className="course-item";const count=document.createElement("span");count.className="course-count";count.textContent=list.length+" పాఠాలు";const h=document.createElement("b");h.textContent=title;const p=document.createElement("small");p.textContent=desc;b.append(h,p,count);b.onclick=()=>startSet(title,list);return b;}
@@ -81,7 +113,7 @@ saved.xp+=10+passed;saved.done++;save();
 $("complete").querySelector("p").textContent="మీరు "+items.length+" పాఠాల్లో "+attempted.length+" పాఠాలకు వాయిస్ స్కోర్ పొందారు. సగటు స్కోర్: "+avg+"/100. బాగా పలికినవి: "+passed+".";
 $("complete").querySelector(".xp-award").textContent="⭐ +"+(10+passed)+" XP  •  "+avg+"/100";show("complete");
 }};
-$("homeBtn").onclick=()=>{stopRecognition();buildCollections();show("home");};save();buildCollections();
+$("homeBtn").onclick=()=>{stopRecognition();buildCollections();show("home");};save();refreshAdminPanel();buildCollections();
 if("serviceWorker"in navigator)window.addEventListener("load",async()=>{try{const registration=await navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"});await registration.update();}catch(error){console.warn("Service worker update failed",error);}});
 let promptEvent;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptEvent=e;$("installBtn").classList.remove("hidden");});$("installBtn").onclick=async()=>{if(promptEvent){promptEvent.prompt();await promptEvent.userChoice;promptEvent=null;$("installBtn").classList.add("hidden");}};
 })();
