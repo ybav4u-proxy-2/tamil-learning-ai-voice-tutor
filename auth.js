@@ -43,8 +43,24 @@ function addAccountUI(){
  }else{
   const own=makeSection("myAccountSummary","My Account");const line=document.createElement("p");line.textContent="Signed in as: "+active.name+" · User";own.append(line);drawer.append(own);
  }
- const adminTab=$("adminTabButton");if(adminTab){adminTab.classList.remove("hidden");adminTab.onclick=async()=>{let rec=authUsers.find(x=>x.id==="admin");if(!rec||!rec.hash){const vals=await appDialog("Set Admin Password / Admin పాస్‌వర్డ్ సెట్ చేయండి",[{label:"New Admin password (min 6 characters)",minLength:6},{label:"Confirm Admin password",minLength:6}]);if(!vals)return;if(vals[0].length<6){alert("Password must be at least 6 characters.");return;}if(vals[0]!==vals[1]){alert("Passwords do not match.");return;}const salt=hex(crypto.getRandomValues(new Uint8Array(16)));rec={id:"admin",name:"Admin",role:"admin",salt,hash:await hash(vals[0],salt)};authUsers=authUsers.filter(x=>x.id!=="admin");authUsers.push(rec);saveAuth();}else{const vals=await appDialog("Admin Verification / అడ్మిన్ ధృవీకరణ",[{label:"Enter Admin password",minLength:1}],"Admin Panel access is restricted.");if(!vals)return;if(await hash(vals[0],rec.salt)!==rec.hash){alert("Incorrect Admin password.");return;}}
- sessionStorage.setItem(ADMIN_UNLOCK,"yes");if(active.id!=="admin")activate("admin");const panel=$("adminPanel");if(panel){panel.classList.remove("hidden");adminTab.setAttribute("aria-expanded","true");}if(typeof refreshAdminPanel==="function")refreshAdminPanel();};}
+ const adminTab=$("adminTabButton");if(adminTab){adminTab.classList.remove("hidden");adminTab.onclick=async()=>{
+  // Once verified in this browser tab, opening or refreshing statistics must not ask again.
+  if(sessionStorage.getItem(ADMIN_UNLOCK)!=="yes"){
+   let rec=authUsers.find(x=>x.id==="admin");
+   if(!rec||!rec.hash){
+    const vals=await appDialog("Set Admin Password / Admin పాస్‌వర్డ్ సెట్ చేయండి",[{label:"New Admin password (min 6 characters)",minLength:6},{label:"Confirm Admin password",minLength:6}]);
+    if(!vals)return;if(vals[0].length<6){alert("Password must be at least 6 characters.");return;}if(vals[0]!==vals[1]){alert("Passwords do not match.");return;}
+    const salt=hex(crypto.getRandomValues(new Uint8Array(16)));rec={id:"admin",name:"Admin",role:"admin",salt,hash:await hash(vals[0],salt)};authUsers=authUsers.filter(x=>x.id!=="admin");authUsers.push(rec);saveAuth();
+   }else{
+    const vals=await appDialog("Admin Verification / అడ్మిన్ ధృవీకరణ",[{label:"Enter Admin password",minLength:1}],"Admin Panel access is restricted.");
+    if(!vals)return;if(await hash(vals[0],rec.salt)!==rec.hash){alert("Incorrect Admin password.");return;}
+   }
+   sessionStorage.setItem(ADMIN_UNLOCK,"yes");
+  }
+  if(active.id!=="admin")activate("admin");
+  const panel=$("adminPanel");if(panel){panel.classList.remove("hidden");adminTab.setAttribute("aria-expanded","true");}
+  if(window.refreshAdminPanel)window.refreshAdminPanel();
+ };}
  if(active.role==="admin"){const adminLock=document.createElement("button");adminLock.type="button";adminLock.className="secondary";adminLock.textContent="🔒 Lock Admin";adminLock.style.cssText="width:100%;margin-top:8px";adminLock.onclick=()=>{sessionStorage.removeItem(ADMIN_UNLOCK);$("adminPanel")?.classList.add("hidden");alert("Admin Panel locked.");};drawer.append(adminLock);}
 }
 function addAccountUIRefresh(list){profileStore.users.filter(u=>u.role==="student").forEach(u=>{const b=document.createElement("button");b.type="button";b.className="secondary";b.style.cssText="display:block;width:100%;margin:7px 0;text-align:left";b.textContent="వాడండి / Use: "+u.name;b.onclick=async()=>{const rec=authUsers.find(x=>x.id===u.id);if(rec?.hash){const p=prompt("ఈ స్టూడెంట్ అకౌంట్ పాస్‌వర్డ్ నమోదు చేయండి:");if(p===null)return;if(await hash(p,rec.salt)!==rec.hash){alert("పాస్‌వర్డ్ తప్పు.");return;}}activate(u.id);};list.append(b);});}
