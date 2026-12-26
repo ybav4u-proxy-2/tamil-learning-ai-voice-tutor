@@ -11,3 +11,5 @@
 .rookie-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.rookie-choice{font:26px "Noto Sans Tamil",sans-serif;background:#f3f1ff;color:#373064;border:1px solid #e3defb;border-radius:12px;padding:12px;cursor:pointer}.rookie-choice:active{background:#e2ddff}
 
 .rookie-direction-note{margin:4px 0 12px;padding:10px 12px;border-radius:10px;background:#fff7e9;color:#865313;font-size:12px;line-height:1.7}.rookie-direction-note::first-letter{font-size:15px}
+
+.voice-actions.hidden{display:none!important}
