@@ -30,11 +30,11 @@ function refreshAdminPanel(){
  const latest=JSON.parse(localStorage.getItem(PROFILE_KEY)||"null");
  if(latest&&Array.isArray(latest.users)&&latest.users.length){
   profileStore=latest;
-  activeProfile=profileStore.users.find(u=>u.id===profileStore.activeId)||profileStore.users.find(u=>u.role==="admin")||profileStore.users[0];
+  activeProfile=profileStore.users.find(u=>u.id===sessionStorage.getItem(ACTIVE_SESSION_KEY))||profileStore.users.find(u=>u.id==="admin")||profileStore.users[0];
   if(!activeProfile.progress)activeProfile.progress={xp:0,done:0};
   saved=activeProfile.progress;
  }
- const admin=activeProfile.role==="admin";
+ const admin=activeProfile.id==="admin"||activeProfile.role==="admin";
  const adminUnlocked=admin&&sessionStorage.getItem("tutorAdminUnlockedV1")==="yes";
  $("activeProfileLabel").textContent=activeProfile.name+(admin?" · Admin":"");
  const select=$("profileSelect");select.replaceChildren();
