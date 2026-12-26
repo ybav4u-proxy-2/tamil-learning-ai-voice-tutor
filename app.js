@@ -24,6 +24,15 @@ $("unlockAdmin").addEventListener("click",async()=>{if(Date.now()<pinBlockedUnti
 $("lockAdmin").addEventListener("click",()=>{adminUnlocked=false;showPinMode();});
 $("changeAdminPin").addEventListener("click",()=>{adminUnlocked=false;localStorage.removeItem(ADMIN_PIN_KEY);$("pinMessage").textContent="కొత్త PIN సెట్ చేయండి.";showPinMode();});
 function refreshAdminPanel(){
+ // Re-read the shared local profile store so Admin statistics and delete actions
+ // always reflect the latest account list saved by auth.js.
+ const latest=JSON.parse(localStorage.getItem(PROFILE_KEY)||"null");
+ if(latest&&Array.isArray(latest.users)&&latest.users.length){
+  profileStore=latest;
+  activeProfile=profileStore.users.find(u=>u.id===profileStore.activeId)||profileStore.users.find(u=>u.role==="admin")||profileStore.users[0];
+  if(!activeProfile.progress)activeProfile.progress={xp:0,done:0};
+  saved=activeProfile.progress;
+ }
  const admin=activeProfile.role==="admin";
  $("activeProfileLabel").textContent=activeProfile.name+(admin?" · Admin":"");
  const select=$("profileSelect");select.replaceChildren();
@@ -38,6 +47,8 @@ function refreshAdminPanel(){
  const list=$("adminUserList");list.replaceChildren();
  profileStore.users.forEach(u=>{const row=document.createElement("div");row.className="admin-user";const name=document.createElement("span");name.textContent=u.name+(u.role==="admin"?" · Admin":"");const stats=document.createElement("small");stats.textContent=(u.progress?.xp||0)+" XP · "+(u.progress?.done||0)+" పూర్తి";row.append(name,stats);if(u.role==="student"&&window.deleteTutorStudent){const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="Delete / తొలగించు";del.style.cssText="margin-top:8px;padding:8px 11px;font-size:12px";del.addEventListener("click",()=>window.deleteTutorStudent(u.id));row.append(del);}list.append(row);});
 }
+// Expose the same refresh function to auth.js for immediate Admin-panel updates.
+window.refreshAdminPanel=refreshAdminPanel;
 $("profileSelect").addEventListener("change",e=>{e.preventDefault();});
 $("addProfileBtn").addEventListener("click",()=>{if(activeProfile.role!=="admin"||!adminUnlocked)return;const name=$("newProfileName").value.trim();if(!name){$("profileMessage").textContent="ముందుగా యూజర్ పేరు నమోదు చేయండి.";return;}if(profileStore.users.some(u=>u.name.toLowerCase()===name.toLowerCase())){$("profileMessage").textContent="ఈ పేరు ఇప్పటికే ఉంది.";return;}const id="u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const user={id,name,role:"student",progress:{xp:0,done:0},createdAt:Date.now()};profileStore.users.push(user);activeProfile=user;saved=user.progress;$("newProfileName").value="";$("profileMessage").textContent=name+" ప్రొఫైల్ జోడించబడింది.";persistProfiles();refreshAdminPanel();buildCollections();});
 
