@@ -25,29 +25,27 @@ $("unlockAdmin").addEventListener("click",async()=>{if(Date.now()<pinBlockedUnti
 $("lockAdmin").addEventListener("click",()=>{adminUnlocked=false;showPinMode();});
 $("changeAdminPin").addEventListener("click",()=>{adminUnlocked=false;localStorage.removeItem(ADMIN_PIN_KEY);$("pinMessage").textContent="కొత్త PIN సెట్ చేయండి.";showPinMode();});
 function refreshAdminPanel(){
- // Re-read the shared local profile store so Admin statistics and delete actions
- // always reflect the latest account list saved by auth.js.
- const latest=JSON.parse(localStorage.getItem(PROFILE_KEY)||"null");
- if(latest&&Array.isArray(latest.users)&&latest.users.length){
-  profileStore=latest;
-  activeProfile=profileStore.users.find(u=>u.id===sessionStorage.getItem(ACTIVE_SESSION_KEY))||profileStore.users.find(u=>u.id==="admin")||profileStore.users[0];
-  if(!activeProfile.progress)activeProfile.progress={xp:0,done:0};
-  saved=activeProfile.progress;
- }
- const admin=activeProfile.id==="admin"||activeProfile.role==="admin";
- const adminUnlocked=admin&&sessionStorage.getItem("tutorAdminUnlockedV1")==="yes";
- $("activeProfileLabel").textContent=activeProfile.name+(admin?" · Admin":"");
- const select=$("profileSelect");select.replaceChildren();
- profileStore.users.forEach(u=>{const o=document.createElement("option");o.value=u.id;o.textContent=u.name+(u.role==="admin"?" (Admin)":"");select.append(o);});
- select.value=activeProfile.id;
- $("xp").textContent=saved.xp||0;$("done").textContent=saved.done||0;
- if(!admin)return;
- const totals=profileStore.users.reduce((a,u)=>({xp:a.xp+Number(u.progress?.xp||0),done:a.done+Number(u.progress?.done||0)}),{xp:0,done:0});
- $("adminUsers").textContent=profileStore.users.length;
- $("adminLessons").textContent=Object.values(window.TUTOR_LESSONS||{}).reduce((n,l)=>n+(l.sets||[]).length,0);
- $("adminXP").textContent=totals.xp;$("adminDone").textContent=totals.done;
- const list=$("adminUserList");list.replaceChildren();
- profileStore.users.forEach(u=>{const row=document.createElement("div");row.className="admin-user";const name=document.createElement("span");name.textContent=u.name+(u.role==="admin"?" · Admin":"");const stats=document.createElement("small");stats.textContent=(u.progress?.xp||0)+" XP · "+(u.progress?.done||0)+" పూర్తి";row.append(name,stats);if(u.id!=="admin"&&u.role!=="admin"){const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="🗑 Delete / తొలగించు";del.style.cssText="display:block;flex:0 0 100%;width:100%;margin-top:9px;padding:11px 14px;font-size:14px;cursor:pointer";del.addEventListener("click",()=>{if(typeof window.deleteTutorStudent==="function")window.deleteTutorStudent(u.id);else alert("Delete action ఇంకా సిద్ధంగా లేదు. పేజీని Refresh చేయండి.");});row.append(del);}list.append(row);});
+ try{
+  const latest=JSON.parse(localStorage.getItem(PROFILE_KEY)||"null");
+  if(latest&&Array.isArray(latest.users)){profileStore=latest;}
+  const wanted=sessionStorage.getItem(ACTIVE_SESSION_KEY);
+  activeProfile=(profileStore.users||[]).find(u=>u.id===wanted)||(profileStore.users||[]).find(u=>u.id==="admin")||(profileStore.users||[])[0];
+  if(!activeProfile)return;
+  if(!activeProfile.progress)activeProfile.progress={xp:0,done:0};saved=activeProfile.progress;
+  const admin=activeProfile.id==="admin"||activeProfile.role==="admin";
+  const put=(id,value)=>{const el=$(id);if(el)el.textContent=String(value);};
+  put("activeProfileLabel",activeProfile.name+(admin?" · Admin":""));
+  const select=$("profileSelect");if(select){select.replaceChildren();(profileStore.users||[]).forEach(u=>{const o=document.createElement("option");o.value=u.id;o.textContent=u.name+(u.role==="admin"?" (Admin)":"");select.append(o);});select.value=activeProfile.id;}
+  put("xp",saved.xp||0);put("done",saved.done||0);
+  if(!admin)return;
+  const users=profileStore.users||[];
+  const totals=users.reduce((a,u)=>({xp:a.xp+Number(u.progress?.xp||0),done:a.done+Number(u.progress?.done||0)}),{xp:0,done:0});
+  put("adminUsers",users.length);
+  const lessonData=window.TUTOR_LESSONS||{};const lessonCount=Array.isArray(lessonData)?lessonData.reduce((n,l)=>n+(Array.isArray(l?.sets)?l.sets.length:0),0):Object.values(lessonData).reduce((n,l)=>n+(Array.isArray(l?.sets)?l.sets.length:0),0);
+  put("adminLessons",lessonCount);put("adminXP",totals.xp);put("adminDone",totals.done);
+  const list=$("adminUserList");if(list){list.replaceChildren();users.forEach(u=>{const row=document.createElement("div");row.className="admin-user";const name=document.createElement("span");name.textContent=u.name+(u.role==="admin"?" · Admin":"");const stats=document.createElement("small");stats.textContent=(u.progress?.xp||0)+" XP · "+(u.progress?.done||0)+" పూర్తి";row.append(name,stats);if(u.id!=="admin"&&u.role!=="admin"){const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="🗑 Delete / తొలగించు";del.style.cssText="display:block;flex:0 0 100%;width:100%;margin-top:9px;padding:11px 14px;font-size:14px;cursor:pointer";del.addEventListener("click",()=>{if(typeof window.deleteTutorStudent==="function")window.deleteTutorStudent(u.id);});row.append(del);}list.append(row);});}
+  const status=$("adminRefreshStatus");if(status)status.textContent="డేటా తాజాగా అప్‌డేట్ అయింది.";
+ }catch(err){console.error("Admin panel refresh error:",err);const status=$("adminRefreshStatus");if(status)status.textContent="డేటా చదవడంలో సమస్య: "+(err?.message||"మళ్లీ ప్రయత్నించండి.");}
 }
 // Expose the same refresh function to auth.js for immediate Admin-panel updates.
 window.activateTutorProfileLive=function(id){const latest=JSON.parse(localStorage.getItem(PROFILE_KEY)||"null");if(latest&&Array.isArray(latest.users))profileStore=latest;const user=profileStore.users.find(u=>u.id===id);if(!user)return false;if(!user.progress)user.progress={xp:0,done:0};activeProfile=user;saved=user.progress;sessionStorage.setItem(ACTIVE_SESSION_KEY,id);$("xp").textContent=saved.xp||0;$("done").textContent=saved.done||0;$("activeProfileLabel").textContent=user.name+(user.id==="admin"?" · Admin":"");show("home");return true;};
@@ -55,7 +53,7 @@ window.refreshAdminPanel=refreshAdminPanel;
 $("profileSelect").addEventListener("change",e=>{e.preventDefault();});
 $("addProfileBtn").addEventListener("click",()=>{if(activeProfile.role!=="admin"||!adminUnlocked)return;const name=$("newProfileName").value.trim();if(!name){$("profileMessage").textContent="ముందుగా యూజర్ పేరు నమోదు చేయండి.";return;}if(profileStore.users.some(u=>u.name.toLowerCase()===name.toLowerCase())){$("profileMessage").textContent="ఈ పేరు ఇప్పటికే ఉంది.";return;}const id="u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const user={id,name,role:"student",progress:{xp:0,done:0},createdAt:Date.now()};profileStore.users.push(user);persistProfiles();sessionStorage.setItem(ACTIVE_SESSION_KEY,id);if(window.activateTutorProfileLive)window.activateTutorProfileLive(id);$("newProfileName").value="";$("profileMessage").textContent=name+" ప్రొఫైల్‌లోకి వెళ్లారు.";refreshAdminPanel();});
 
-$("refreshAdminStats").addEventListener("click",()=>{const btn=$("refreshAdminStats");if(btn){btn.disabled=true;btn.textContent="Refreshing...";}try{refreshAdminPanel();const stamp=$("adminRefreshStatus");if(stamp)stamp.textContent="చివరిసారి అప్‌డేట్: "+new Date().toLocaleTimeString("te-IN");}catch(err){console.error("Admin refresh failed",err);const stamp=$("adminRefreshStatus");if(stamp)stamp.textContent="రిఫ్రెష్ కాలేదు. మళ్లీ ప్రయత్నించండి.";}finally{if(btn){btn.disabled=false;btn.textContent="↻ Refresh / రిఫ్రెష్";}}});
+$("refreshAdminStats").addEventListener("click",()=>{const btn=$("refreshAdminStats");if(btn){btn.disabled=true;btn.textContent="Refreshing...";}refreshAdminPanel();if(btn){btn.disabled=false;btn.textContent="↻ Refresh / రిఫ్రెష్";}});
 const LANG_KEY="tutorAppLanguage";function applyAppLanguage(lang){localStorage.setItem(LANG_KEY,lang==="en"?"en":"te");if(window.applyTutorUILanguage)window.applyTutorUILanguage(lang);}$("languageSelect").addEventListener("change",e=>applyAppLanguage(e.target.value));
 function show(id){["home","levelView","lesson","complete"].forEach(x=>$(x).classList.toggle("hidden",x!==id));window.scrollTo(0,0);}
 function openLevel(){show("levelView");const heading=$("levelHeading");heading.textContent=({rookie:"🔤 Rookie — తమిళ అక్షరాల పునాది",beginner:"🌱 Beginner — ప్రాథమిక పాఠాలు",intermediate:"🌿 Intermediate — మధ్యస్థ పాఠాలు",advanced:"🚀 Advanced — ఉన్నత పాఠాలు"})[level]||"పాఠాలు";const error=$("levelError");if(error){error.classList.add("hidden");error.textContent="";}try{buildCollections();if(!$("courseCollections").children.length)throw new Error("ఈ స్థాయికి పాఠాలు లేవు.");const cards=$("courseCollections").querySelectorAll(".course-item");if(!cards.length)throw new Error("పాఠాల బటన్లు తయారు కాలేదు.");}catch(err){console.error("Level lesson loading failed:",err);if(error){error.textContent="పాఠాలు చూపించలేకపోయింది: "+(err&&err.message?err.message:"తెలియని సమస్య")+". ఇంటర్నెట్/పేజీని Refresh చేసి మళ్లీ ప్రయత్నించండి.";error.classList.remove("hidden");}}}
