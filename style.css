@@ -77,3 +77,6 @@ body.auth-required main,body.auth-required footer,body.auth-required .topbar,bod
 
 /* Admin is opened only from its dedicated side-drawer tab. */
 .admin-tab-button{width:100%;display:block;margin:12px 0;padding:13px 14px;border:1px solid #cfe4e1;border-radius:13px;background:linear-gradient(110deg,#e8f7f3,#edf5fb);color:#286c78;font:700 14px inherit;text-align:left;cursor:pointer}.admin-tab-button[aria-expanded="true"]{border-color:#168f91;background:#dff2ee}.profile-panel{display:none!important}.auth-student-tools{margin-top:14px}.admin-panel.hidden{display:none!important}
+
+/* Admin student delete action: always place it on its own visible row */
+.admin-user{display:flex;flex-wrap:wrap;align-items:center}.admin-user .danger{flex:0 0 100%;width:100%;display:block}
