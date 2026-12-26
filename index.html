@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="te"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#5b4bdb"><meta name="description" content="తెలుగు ద్వారా తమిళం నేర్చుకునే AI Voice Tutor"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"><title>Tamil Learning AI Voice Tutor</title></head>
-<body><header class="topbar"><div class="brand-mark">தமிழ்</div><div><strong>Tamil Tutor</strong><small>తెలుగు ద్వారా తమిళం</small></div><button id="installBtn" class="install hidden">Install</button></header>
+<body><header class="topbar"><div class="brand-mark">தமிழ்</div><div><strong>Tamil Tutor</strong><small>తెలుగు ద్వారా తమిళం</small></div><div class="profile-tools"><span id="activeProfileLabel">Admin</span><button id="profileToggle" class="install" type="button">ప్రొఫైల్</button></div><button id="installBtn" class="install hidden">Install</button></header>
 <main><section id="home" class="screen">
 <div class="hero"><div class="teacher" aria-hidden="true">👩🏽‍🏫</div><div><span class="eyebrow">வணக்கம் • VANAKKAM</span><h1>తమిళం మాట్లాడటం<br>సరదాగా నేర్చుకోండి!</h1><p>అక్షరాల నుంచి సంభాషణ వరకు క్రమంగా నేర్చుకోండి.</p></div></div>
-<div class="stats"><div><b id="xp">0</b><span>⭐ XP</span></div><div><b id="streak">1</b><span>🔥 Streak</span></div><div><b id="done">0</b><span>పాఠాలు</span></div></div>
-<h2>మీ స్థాయిని ఎంచుకోండి</h2><div class="levels">
+<section class="profile-panel"><div class="profile-row"><label for="profileSelect">యూజర్ ప్రొఫైల్</label><select id="profileSelect" class="practice-select"></select></div><div id="profileCreateRow" class="profile-row"><input id="newProfileName" class="practice-input" maxlength="30" placeholder="కొత్త యూజర్ పేరు"><button id="addProfileBtn" class="secondary" type="button">+ యూజర్ జోడించు</button></div><p id="profileMessage" class="profile-message" aria-live="polite"></p></section><div class="stats"><div><b id="xp">0</b><span>⭐ XP</span></div><div><b id="streak">1</b><span>🔥 Streak</span></div><div><b id="done">0</b><span>పాఠాలు</span></div></div>
+<h2>మీ స్థాయిని ఎంచుకోండి</h2><section id="adminPanel" class="admin-panel hidden"><div class="admin-head"><div><span class="eyebrow">ADMIN DASHBOARD</span><h2>📊 అడ్మిన్ ప్యానెల్</h2></div><button id="refreshAdminStats" class="secondary" type="button">Refresh</button></div><div class="admin-stats"><div><b id="adminUsers">1</b><span>యూజర్లు</span></div><div><b id="adminLessons">0</b><span>పాఠాల సెట్లు</span></div><div><b id="adminXP">0</b><span>మొత్తం XP</span></div><div><b id="adminDone">0</b><span>పూర్తి చేసినవి</span></div></div><div id="adminUserList" class="admin-user-list"></div></section><div class="levels">
 <button class="level" data-level="rookie"><span>🔤</span><b>Rookie</b><small>అక్షరాలు • పలకడం • రాయడం</small></button>
 <button class="level selected" data-level="beginner"><span>🌱</span><b>Beginner</b><small>తెలుగు వివరణ → తమిళం</small></button>
 <button class="level" data-level="intermediate"><span>🌿</span><b>Intermediate</b><small>తమిళం → తెలుగు వివరణ</small></button>
 <button class="level" data-level="advanced"><span>🚀</span><b>Advanced</b><small>ఎక్కువగా తమిళంలో</small></button></div>
 <section id="freeTutor" class="free-tutor">
- <div class="free-tutor-head"><div><span class="eyebrow">FREE SPEAKING PRACTICE</span><h2>🎙️ ఉచిత సంభాషణ సాధన</h2><p>ముందుగా సిద్ధం చేసిన తమిళ సంభాషణలతో మాట్లాడటం ప్రాక్టీస్ చేయండి.</p></div><span class="free-pill">₹0 API ఖర్చు</span></div>
+ <div class="free-tutor-head"><div><span class="eyebrow">FREE SPEAKING PRACTICE</span><h2>🎙️ ఉచిత సంభాషణ సాధన</h2><p>ముందుగా సిద్ధం చేసిన తమిళ సంభాషణలతో మాట్లాడటం ప్రాక్టీస్ చేయండి.</p></div></div>
  <label class="practice-label" for="practiceScenario">సంభాషణ ఎంచుకోండి</label>
  <select id="practiceScenario" class="practice-select">
   <option value="greeting">పలకరింపు</option><option value="shop">దుకాణంలో</option><option value="travel">ప్రయాణం</option><option value="food">భోజనం</option>
@@ -21,7 +21,7 @@
  <textarea id="practiceAnswer" class="practice-input" rows="2" placeholder="உங்கள் பதிலை இங்கே எழுதுங்கள்…"></textarea>
  <div class="practice-actions"><button id="practiceCheck" class="primary">సమాధానం పరిశీలించు</button><button id="practiceNext" class="secondary">తదుపరి ప్రశ్న →</button></div>
  <div id="practiceFeedback" class="practice-feedback" aria-live="polite">మొదట ప్రశ్న వినండి. తర్వాత తమిళంలో సమాధానం చెప్పండి.</div>
- <p class="practice-disclaimer">గమనిక: ఇది API ఖర్చులేని ప్రాథమిక సాధన. సమాధానాల పరిశీలన సరళమైన పదాల పోలిక ఆధారంగా ఉంటుంది; పూర్తి AI టీచర్ కాదు. మైక్రోఫోన్ గుర్తింపు మీ బ్రౌజర్/పరికరం మద్దతుపై ఆధారపడి ఉంటుంది.</p>
+ <p class="practice-disclaimer">గమనిక: సమాధానాల పరిశీలన సరళమైన పదాల పోలిక ఆధారంగా ఉంటుంది; ఇది పూర్తి AI టీచర్ కాదు. మైక్రోఫోన్ గుర్తింపు మీ బ్రౌజర్/పరికరం మద్దతుపై ఆధారపడి ఉంటుంది.</p>
 </section>
 </section>
 <section id="levelView" class="screen hidden"><button id="levelBackBtn" class="back">← స్థాయిలకు వెనక్కి</button><h1 id="levelHeading">పాఠాలు</h1><p class="section-note">మీకు కావలసిన పాఠాన్ని ఎంచుకోండి.</p><p id="levelError" class="status hidden" role="alert"></p><div id="courseCollections"></div></section>
