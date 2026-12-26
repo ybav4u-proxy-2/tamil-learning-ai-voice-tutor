@@ -1,4 +1,4 @@
-/* Offline lesson engine: builds a year of daily practice sets from reviewed course material.
+/* Offline lesson engine: builds rolling daily practice sets from reviewed course material.
    It rearranges and revises known phrases; it does not invent unchecked Tamil grammar. */
 (function(){
   "use strict";
@@ -38,15 +38,21 @@
         generated:true
       });
     }
-    const today=dayNumber()%365;
-    target.sets.sort((a,b)=>{
-      if(!a.generated&&!b.generated)return 0;
-      if(!a.generated)return -1;if(!b.generated)return 1;
-      const da=Number((a.title.match(/Day (\d+)/)||[])[1]||0);
-      const db=Number((b.title.match(/Day (\d+)/)||[])[1]||0);
-      return ((da-1-today+365)%365)-((db-1-today+365)%365);
-    });
+    const today=dayNumber();
+    for(let back=0;back<7;back++){
+      const day=today-back;
+      const seed=hash(level+"-"+day+"-daily-tamil-tutor");
+      const ordered=shuffle(pool,seed);
+      const offset=((day%pool.length)+pool.length)%pool.length;
+      const rotated=ordered.slice(offset).concat(ordered.slice(0,offset));
+      target.sets.push({
+        title:back===0?"⭐ ఈరోజు కొత్త సాధన":"📅 గత రోజు సాధన • "+back,
+        subtitle:"రోజువారీ పదజాలం, వాక్యాలు, వినడం మరియు పునశ్చరణ.",
+        items:rotated.slice(0,Math.min(10,rotated.length)).map(toItem),
+        generated:true
+      });
+    }
   });
-  window.TUTOR_LESSON_ENGINE={version:1,mode:"offline-reviewed-content",dailyLessons:365,
+  window.TUTOR_LESSON_ENGINE={version:1,mode:"offline-reviewed-content",dailyLessons:"continuous",
     getInfo:function(){return {mode:"offline",dailyLessons:365,levels:levels.slice(),note:"రోజువారీ పాఠాలు ధృవీకరించిన పదాలు/వాక్యాలను కొత్త క్రమంలో సాధన చేయిస్తాయి."};}};
 })();
