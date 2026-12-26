@@ -1,4 +1,4 @@
-const CACHE="tamil-tutor-v30";
+const CACHE="tamil-tutor-v31";
 const ASSETS=["./","./index.html","./style.css","./lessons.js","./lesson-engine.js","./course-data.js","./voice-tutor.js","./app.js","./auth.js","./ui-language.js","./manifest.webmanifest","./icon.svg","./free-practice.js"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("tamil-tutor-")&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
