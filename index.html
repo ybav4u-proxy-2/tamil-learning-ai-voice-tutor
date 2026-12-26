@@ -5,11 +5,10 @@
 <div class="hero"><div class="teacher" aria-hidden="true">👩🏽‍🏫</div><div><span class="eyebrow">வணக்கம் • VANAKKAM</span><h1>తమిళం మాట్లాడటం<br>సరదాగా నేర్చుకోండి!</h1><p>అక్షరాల నుంచి సంభాషణ వరకు క్రమంగా నేర్చుకోండి.</p></div></div>
 <div class="stats"><div><b id="xp">0</b><span>⭐ XP</span></div><div><b id="streak">1</b><span>🔥 Streak</span></div><div><b id="done">0</b><span>పాఠాలు</span></div></div>
 <h2>మీ స్థాయిని ఎంచుకోండి</h2><div class="levels">
+<button class="level" data-level="rookie"><span>🔤</span><b>Rookie</b><small>అక్షరాలు • పలకడం • రాయడం</small></button>
 <button class="level selected" data-level="beginner"><span>🌱</span><b>Beginner</b><small>తెలుగు వివరణ → తమిళం</small></button>
 <button class="level" data-level="intermediate"><span>🌿</span><b>Intermediate</b><small>తమిళం → తెలుగు వివరణ</small></button>
 <button class="level" data-level="advanced"><span>🚀</span><b>Advanced</b><small>ఎక్కువగా తమిళంలో</small></button></div>
-<h2 class="section-heading">మీ పాఠాలు</h2><p class="section-note">ప్రతి స్థాయిలో అనేక పాఠాల సెట్లు ఉన్నాయి. మీకు నచ్చిన పాఠాన్ని ఎంచుకోండి.</p>
-<div id="courseCollections"></div>
 <section id="freeTutor" class="free-tutor">
  <div class="free-tutor-head"><div><span class="eyebrow">FREE SPEAKING PRACTICE</span><h2>🎙️ ఉచిత సంభాషణ సాధన</h2><p>ముందుగా సిద్ధం చేసిన తమిళ సంభాషణలతో మాట్లాడటం ప్రాక్టీస్ చేయండి.</p></div><span class="free-pill">₹0 API ఖర్చు</span></div>
  <label class="practice-label" for="practiceScenario">సంభాషణ ఎంచుకోండి</label>
@@ -25,8 +24,10 @@
  <p class="practice-disclaimer">గమనిక: ఇది API ఖర్చులేని ప్రాథమిక సాధన. సమాధానాల పరిశీలన సరళమైన పదాల పోలిక ఆధారంగా ఉంటుంది; పూర్తి AI టీచర్ కాదు. మైక్రోఫోన్ గుర్తింపు మీ బ్రౌజర్/పరికరం మద్దతుపై ఆధారపడి ఉంటుంది.</p>
 </section>
 </section>
+<section id="levelView" class="screen hidden"><button id="levelBackBtn" class="back">← స్థాయిలకు వెనక్కి</button><h1 id="levelHeading">పాఠాలు</h1><p class="section-note">మీకు కావలసిన పాఠాన్ని ఎంచుకోండి.</p><div id="courseCollections"></div></section>
 <section id="lesson" class="screen hidden"><button id="backBtn" class="back">← పాఠాలకు వెనక్కి</button><div class="progress-track"><div id="progressBar"></div></div><p class="eyebrow" id="lessonStep">LESSON 1</p><h1 id="phrase">வணக்கம்</h1><div class="pronunciation-tools"><span class="pronunciation-label">తెలుగు ఉచ్చారణ</span><button id="togglePronunciation" class="reveal-btn" type="button" aria-expanded="false"><span id="revealIcon" aria-hidden="true">👁️</span> <span id="revealText">Show</span></button></div><p id="pronunciation" class="pronunciation hidden" aria-live="polite">వణక్కమ్</p>
 <div class="meaning"><span class="eyebrow">అర్థం</span><h2 id="meaning">నమస్కారం</h2><p id="explanation"></p></div>
+<div id="rookieWrite" class="rookie-write hidden"><label for="rookieAnswer">✍️ ఈ తమిళ అక్షరాన్ని టైప్ చేసి రాయండి</label><div class="rookie-write-row"><input id="rookieAnswer" lang="ta" inputmode="text" placeholder="ఇక్కడ తమిళ అక్షరం టైప్ చేయండి"><button id="rookieCheck" class="secondary">పరిశీలించు</button></div><p id="rookieFeedback" aria-live="polite">అక్షరాన్ని చూసి టైప్ చేయండి.</p></div>
 <div class="voice-actions"><button id="listenBtn" class="primary">🔊 వినండి</button><button id="repeatBtn" class="secondary">🎙️ విని పలకండి</button></div><p id="voiceStatus" class="status" aria-live="polite">ముందుగా తమిళ ఉచ్చారణ వినండి.</p>
 <div class="lesson-nav"><button id="prevBtn" class="secondary">మునుపటి</button><button id="nextBtn" class="primary">తర్వాతి →</button></div></section>
 <section id="complete" class="screen hidden"><div class="complete-icon">🎉</div><h1>அருமை! చాలా బాగా చేశారు!</h1><p>ఈ పాఠాల సెట్‌ను పూర్తి చేశారు.</p><div class="xp-award">⭐ +10 XP</div><button id="homeBtn" class="primary">పాఠాలకు వెళ్ళండి</button></section></main>
