@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="te">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#5b4bdb"><meta name="description" content="తెలుగు ద్వారా తమిళం నేర్చుకునే AI Voice Tutor">
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
+<title>Tamil Learning AI Voice Tutor</title>
+</head>
+<body>
+<header class="topbar"><div class="brand-mark">தமிழ்</div><div><strong>Tamil Tutor</strong><small>తెలుగు ద్వారా తమిళం</small></div><button id="installBtn" class="install hidden">Install</button></header>
+<main>
+<section id="home" class="screen">
+<div class="hero"><div class="teacher" aria-hidden="true">👩🏽‍🏫</div><div><span class="eyebrow">வணக்கம் • VANAKKAM</span><h1>తమిళం మాట్లాడటం<br>సరదాగా నేర్చుకోండి!</h1><p>మీకు తోడుగా ఒక స్నేహపూర్వక తమిళ టీచర్.</p></div></div>
+<div class="stats"><div><b id="xp">0</b><span>⭐ XP</span></div><div><b id="streak">1</b><span>🔥 Streak</span></div><div><b id="done">0</b><span>పాఠాలు</span></div></div>
+<h2>మీ స్థాయిని ఎంచుకోండి</h2>
+<div class="levels">
+<button class="level selected" data-level="beginner"><span>🌱</span><b>Beginner</b><small>తెలుగు వివరణ → తమిళం</small></button>
+<button class="level" data-level="intermediate"><span>🌿</span><b>Intermediate</b><small>తమిళం → తెలుగు వివరణ</small></button>
+<button class="level" data-level="advanced"><span>🚀</span><b>Advanced</b><small>ఎక్కువగా తమిళంలో</small></button>
+</div>
+<div class="lesson-card"><div><span class="eyebrow">TODAY'S LESSON</span><h3 id="lessonTitle">మొదటి పలకరింపులు</h3><p id="lessonSub">తమిళంలో నమస్కారం చెప్పడం నేర్చుకుందాం.</p></div><button id="startBtn" class="primary">పాఠం ప్రారంభించు <span>→</span></button></div>
+</section>
+<section id="lesson" class="screen hidden">
+<button id="backBtn" class="back">← వెనక్కి</button><div class="progress-track"><div id="progressBar"></div></div>
+<p class="eyebrow" id="lessonStep">LESSON 1</p><h1 id="phrase">வணக்கம்</h1><p id="pronunciation" class="pronunciation">వణక్కమ్</p>
+<div class="meaning"><span class="eyebrow">అర్థం</span><h2 id="meaning">నమస్కారం</h2><p id="explanation"></p></div>
+<div class="voice-actions"><button id="listenBtn" class="primary">🔊 వినండి</button><button id="repeatBtn" class="secondary">🎙️ విని పలకండి</button></div>
+<p id="voiceStatus" class="status" aria-live="polite">ముందుగా తమిళ ఉచ్చారణ వినండి.</p>
+<div class="lesson-nav"><button id="prevBtn" class="secondary">మునుపటి</button><button id="nextBtn" class="primary">తర్వాతి →</button></div>
+</section>
+<section id="complete" class="screen hidden"><div class="complete-icon">🎉</div><h1>அருமை! చాలా బాగా చేశారు!</h1><p>ఈ పాఠాన్ని పూర్తి చేశారు.</p><div class="xp-award">⭐ +10 XP</div><button id="homeBtn" class="primary">హోమ్‌కు వెళ్ళండి</button></section>
+</main>
+<footer>ప్రతిరోజూ కొంచెం సాధన — తమిళంలో మంచి పురోగతి! 💜</footer>
+<script src="lessons.js"></script><script src="voice-tutor.js"></script><script src="app.js"></script>
+</body></html>
