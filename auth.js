@@ -18,7 +18,7 @@ function saveProfiles(){localStorage.setItem(PROFILES,JSON.stringify(profileStor
 function saveAuth(){localStorage.setItem(USERS,JSON.stringify(authUsers));}
 let active=profileStore.users.find(u=>u.id===profileStore.activeId)||profileStore.users.find(u=>u.role==="student")||profileStore.users[0];
 if(!active)active=profileStore.users[0];
-function activate(id){const u=profileStore.users.find(x=>x.id===id);if(!u)return;profileStore.activeId=id;saveProfiles();sessionStorage.removeItem(ADMIN_UNLOCK);location.reload();}
+function activate(id){const u=profileStore.users.find(x=>x.id===id);if(!u)return;profileStore.activeId=id;saveProfiles();if(id!=="admin")sessionStorage.removeItem(ADMIN_UNLOCK);location.reload();}
 function note(node,msg){if(node)node.textContent=msg;}
 function makeSection(id,title){const el=document.createElement("section");el.id=id;el.className="auth-admin-tools";const h=document.createElement("h3");h.textContent=title;el.append(h);return el;}
 function addAccountUI(){
