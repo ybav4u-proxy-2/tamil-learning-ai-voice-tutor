@@ -10,6 +10,20 @@
 <button class="level" data-level="advanced"><span>🚀</span><b>Advanced</b><small>ఎక్కువగా తమిళంలో</small></button></div>
 <h2 class="section-heading">మీ పాఠాలు</h2><p class="section-note">ప్రతి స్థాయిలో అనేక పాఠాల సెట్లు ఉన్నాయి. మీకు నచ్చిన పాఠాన్ని ఎంచుకోండి.</p>
 <div id="courseCollections"></div>
+<section id="freeTutor" class="free-tutor">
+ <div class="free-tutor-head"><div><span class="eyebrow">FREE SPEAKING PRACTICE</span><h2>🎙️ ఉచిత సంభాషణ సాధన</h2><p>ముందుగా సిద్ధం చేసిన తమిళ సంభాషణలతో మాట్లాడటం ప్రాక్టీస్ చేయండి.</p></div><span class="free-pill">₹0 API ఖర్చు</span></div>
+ <label class="practice-label" for="practiceScenario">సంభాషణ ఎంచుకోండి</label>
+ <select id="practiceScenario" class="practice-select">
+  <option value="greeting">పలకరింపు</option><option value="shop">దుకాణంలో</option><option value="travel">ప్రయాణం</option><option value="food">భోజనం</option>
+ </select>
+ <div class="practice-prompt"><span class="eyebrow">తమిళంలో చెప్పండి</span><h3 id="practiceTamil">வணக்கம்! நீங்கள் எப்படி இருக்கிறீர்கள்?</h3><p id="practiceMeaning">నమస్కారం! మీరు ఎలా ఉన్నారు?</p><button id="practiceListen" class="secondary">🔊 ప్రశ్న వినండి</button></div>
+ <div class="practice-controls"><button id="practiceMic" class="primary">🎙️ మైక్‌తో సమాధానం</button><span id="micSupport" class="practice-hint">మైక్రోఫోన్ అనుమతి అవసరం.</span></div>
+ <label class="practice-label" for="practiceAnswer">లేదా మీ సమాధానాన్ని టైప్ చేయండి</label>
+ <textarea id="practiceAnswer" class="practice-input" rows="2" placeholder="உங்கள் பதிலை இங்கே எழுதுங்கள்…"></textarea>
+ <div class="practice-actions"><button id="practiceCheck" class="primary">సమాధానం పరిశీలించు</button><button id="practiceNext" class="secondary">తదుపరి ప్రశ్న →</button></div>
+ <div id="practiceFeedback" class="practice-feedback" aria-live="polite">మొదట ప్రశ్న వినండి. తర్వాత తమిళంలో సమాధానం చెప్పండి.</div>
+ <p class="practice-disclaimer">గమనిక: ఇది API ఖర్చులేని ప్రాథమిక సాధన. సమాధానాల పరిశీలన సరళమైన పదాల పోలిక ఆధారంగా ఉంటుంది; పూర్తి AI టీచర్ కాదు. మైక్రోఫోన్ గుర్తింపు మీ బ్రౌజర్/పరికరం మద్దతుపై ఆధారపడి ఉంటుంది.</p>
+</section>
 </section>
 <section id="lesson" class="screen hidden"><button id="backBtn" class="back">← పాఠాలకు వెనక్కి</button><div class="progress-track"><div id="progressBar"></div></div><p class="eyebrow" id="lessonStep">LESSON 1</p><h1 id="phrase">வணக்கம்</h1><div class="pronunciation-tools"><span class="pronunciation-label">తెలుగు ఉచ్చారణ</span><button id="togglePronunciation" class="reveal-btn" type="button" aria-expanded="false"><span id="revealIcon" aria-hidden="true">👁️</span> <span id="revealText">Show</span></button></div><p id="pronunciation" class="pronunciation hidden" aria-live="polite">వణక్కమ్</p>
 <div class="meaning"><span class="eyebrow">అర్థం</span><h2 id="meaning">నమస్కారం</h2><p id="explanation"></p></div>
@@ -17,4 +31,4 @@
 <div class="lesson-nav"><button id="prevBtn" class="secondary">మునుపటి</button><button id="nextBtn" class="primary">తర్వాతి →</button></div></section>
 <section id="complete" class="screen hidden"><div class="complete-icon">🎉</div><h1>அருமை! చాలా బాగా చేశారు!</h1><p>ఈ పాఠాల సెట్‌ను పూర్తి చేశారు.</p><div class="xp-award">⭐ +10 XP</div><button id="homeBtn" class="primary">పాఠాలకు వెళ్ళండి</button></section></main>
 <footer>ప్రతిరోజూ కొంచెం సాధన — తమిళంలో మంచి పురోగతి! 💜</footer>
-<script src="course-data.js"></script><script src="lessons.js"></script><script src="voice-tutor.js"></script><script src="app.js"></script></body></html>
+<script src="course-data.js"></script><script src="lessons.js"></script><script src="voice-tutor.js"></script><script src="app.js"></script><script src="free-practice.js"></script></body></html>
