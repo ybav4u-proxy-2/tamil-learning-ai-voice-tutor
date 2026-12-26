@@ -31,3 +31,6 @@ This is an installable PWA, not yet a Play Store APK. On Android Chrome, open th
 - Microphone use requires HTTPS and explicit browser permission.
 - Tamil speech synthesis depends on the device's installed Tamil voice.
 - Student progress is currently stored only in the same browser/device.
+
+## Free speaking practice (no paid AI API)
+The home screen includes a small phrase-based Tamil speaking practice module. It uses browser speech synthesis and browser Speech Recognition where available, plus a local phrase matcher. It does not call OpenAI or another paid AI API and is not a generative AI tutor. Browser speech recognition may rely on the browser/device's own online speech service; it may be unavailable on some devices. A text-entry fallback is provided.
