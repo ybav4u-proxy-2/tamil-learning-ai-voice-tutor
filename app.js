@@ -10,7 +10,8 @@ if(!profileStore||!Array.isArray(profileStore.users)||!profileStore.users.length
  localStorage.setItem(PROFILE_KEY,JSON.stringify(profileStore));
 }
 if(!profileStore.users.some(u=>u.role==="admin"))profileStore.users[0].role="admin";
-const ACTIVE_SESSION_KEY="tutorActiveProfileSessionV1";\nlet activeProfile=profileStore.users.find(u=>u.id===sessionStorage.getItem(ACTIVE_SESSION_KEY))||profileStore.users.find(u=>u.id==="admin")||profileStore.users[0];
+const ACTIVE_SESSION_KEY="tutorActiveProfileSessionV1";
+let activeProfile=profileStore.users.find(u=>u.id===sessionStorage.getItem(ACTIVE_SESSION_KEY))||profileStore.users.find(u=>u.id==="admin")||profileStore.users[0];
 if(!activeProfile.progress)activeProfile.progress={xp:0,done:0};
 let saved=activeProfile.progress;
 function persistProfiles(){profileStore.activeId=activeProfile.id;localStorage.setItem(PROFILE_KEY,JSON.stringify(profileStore));}
