@@ -26,7 +26,7 @@ function note(node,msg){if(node)node.textContent=msg;}function appDialog(title,f
 function makeSection(id,title){const el=document.createElement("section");el.id=id;el.className="auth-admin-tools";const h=document.createElement("h3");h.textContent=title;el.append(h);return el;}
 function addAccountUI(){
  const drawer=$("profileDrawer");if(!drawer)return;
- if(active.role==="admin"){
+ if(active.id==="admin"||active.role==="admin"){
   const add=makeSection("addUserSection","➕ Create Student Account / స్టూడెంట్ ఖాతా క్రియేట్ చేయండి");
   const nameLabel=document.createElement("label");nameLabel.className="auth-label";nameLabel.textContent="Student name / విద్యార్థి పేరు";
   const name=document.createElement("input");name.id="addUserName";name.maxLength=40;name.autocomplete="off";nameLabel.append(name);
@@ -58,10 +58,10 @@ function addAccountUI(){
   const panel=$("adminPanel");if(panel){panel.classList.remove("hidden");adminTab.setAttribute("aria-expanded","true");}
   if(window.refreshAdminPanel)window.refreshAdminPanel();
  };}
- if(active.role==="admin"){const adminLock=document.createElement("button");adminLock.type="button";adminLock.className="secondary";adminLock.textContent="🔒 Lock Admin";adminLock.style.cssText="width:100%;margin-top:8px";adminLock.onclick=()=>{sessionStorage.removeItem(ADMIN_UNLOCK);$("adminPanel")?.classList.add("hidden");alert("Admin Panel locked.");};drawer.append(adminLock);}
+ if(active.id==="admin"||active.role==="admin"){const adminLock=document.createElement("button");adminLock.type="button";adminLock.className="secondary";adminLock.textContent="🔒 Lock Admin";adminLock.style.cssText="width:100%;margin-top:8px";adminLock.onclick=()=>{sessionStorage.removeItem(ADMIN_UNLOCK);$("adminPanel")?.classList.add("hidden");alert("Admin Panel locked.");};drawer.append(adminLock);}
 }
 
-window.deleteTutorStudent=async id=>{if(active.role!=="admin"||sessionStorage.getItem(ADMIN_UNLOCK)!=="yes")return;const u=profileStore.users.find(x=>x.id===id);if(!u||u.role!=="student")return;const ok=await appDialog("Delete student / విద్యార్థి ఖాతా తొలగించు",[{label:"Type DELETE to confirm",type:"text"}],"This permanently deletes "+u.name+" and their progress from this browser.");if(!ok||ok[0]!=="DELETE"){if(ok)alert("Confirmation text did not match.");return;}profileStore.users=profileStore.users.filter(x=>x.id!==id);authUsers=authUsers.filter(x=>x.id!==id);saveProfiles();saveAuth();if(typeof refreshAdminPanel==="function")refreshAdminPanel();const list=$("accountChooser");if(list){list.remove();addAccountUI();}};
+window.deleteTutorStudent=async id=>{if((active.id!=="admin"&&active.role!=="admin")||sessionStorage.getItem(ADMIN_UNLOCK)!=="yes")return;const u=profileStore.users.find(x=>x.id===id);if(!u||u.id==="admin"||u.role==="admin")return;const ok=await appDialog("Delete student / విద్యార్థి ఖాతా తొలగించు",[{label:"Type DELETE to confirm",type:"text"}],"This permanently deletes "+u.name+" and their progress from this browser.");if(!ok||ok[0]!=="DELETE"){if(ok)alert("Confirmation text did not match.");return;}profileStore.users=profileStore.users.filter(x=>x.id!==id);authUsers=authUsers.filter(x=>x.id!==id);saveProfiles();saveAuth();if(typeof refreshAdminPanel==="function")refreshAdminPanel();const list=$("accountChooser");if(list){list.remove();addAccountUI();}};
 function addStudentSelfTools(){
  if(active.role!=="student")return;const drawer=$("profileDrawer");if(!drawer)return;const sec=makeSection("myAccountTools","My Account / నా అకౌంట్");const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="Delete my account / నా అకౌంట్ తొలగించు";const status=document.createElement("p");del.onclick=async()=>{const rec=authUsers.find(x=>x.id===active.id);if(rec?.hash){const p=prompt("మీ పాస్‌వర్డ్ నమోదు చేయండి:");if(p===null)return;if(await hash(p,rec.salt)!==rec.hash){note(status,"పాస్‌వర్డ్ తప్పు. తొలగించలేదు.");return;}}if(!confirm("మీ అకౌంట్ మరియు దాని మొత్తం ప్రోగ్రెస్ శాశ్వతంగా తొలగించాలా?"))return;profileStore.users=profileStore.users.filter(x=>x.id!==active.id);authUsers=authUsers.filter(x=>x.id!==active.id);saveProfiles();saveAuth();profileStore.activeId="admin";sessionStorage.setItem(ACTIVE_SESSION,"admin");saveProfiles();location.reload();};sec.append(del,status);drawer.append(sec);
 }
@@ -74,6 +74,6 @@ const legacySelect=$("profileSelect");if(legacySelect){legacySelect.disabled=tru
 const tools=document.querySelector(".profile-tools");if(tools){tools.replaceChildren();const label=document.createElement("span");label.textContent=active.name+(active.role==="admin"?" · Admin":"");tools.append(label);}
 addAccountUI();addStudentSelfTools();
 $("adminTabButton")?.classList.remove("hidden");
-if(active.role==="admin"&&typeof refreshAdminPanel==="function")refreshAdminPanel();
-if(active.role==="admin"&&sessionStorage.getItem(ADMIN_UNLOCK)==="yes"){$("adminPanel")?.classList.remove("hidden");$("adminTabButton")?.setAttribute("aria-expanded","true");}
+if((active.id==="admin"||active.role==="admin")&&typeof refreshAdminPanel==="function")refreshAdminPanel();
+if((active.id==="admin"||active.role==="admin")&&sessionStorage.getItem(ADMIN_UNLOCK)==="yes"){$("adminPanel")?.classList.remove("hidden");$("adminTabButton")?.setAttribute("aria-expanded","true");}
 })();
