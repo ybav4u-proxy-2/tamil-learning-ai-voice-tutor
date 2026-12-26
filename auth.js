@@ -35,6 +35,11 @@ document.body.classList.remove("auth-required");gate.remove();addLogout();
 const select=$("profileSelect");if(select){select.disabled=true;select.closest(".profile-row")?.classList.add("hidden");}
 $("profileCreateRow")?.classList.add("hidden");
 $("adminSecurityPanel")?.classList.add("hidden");
-if(current.role==="admin"){adminTools();}else{$("adminPanel")?.classList.add("hidden");studentTools();}
-const langSelect=$("languageSelect");if(langSelect){const learning=document.createElement("section");learning.className="language-panel";learning.innerHTML='<label for="learningMode">Learning direction</label><select id="learningMode" class="practice-select"><option value="te">Telugu → Tamil</option><option value="en">English → Tamil</option></select>';langSelect.closest(".language-panel")?.after(learning);const saved=localStorage.getItem("tutorLearningMode")||"te";$("learningMode").value=saved;$("learningMode").onchange=()=>{localStorage.setItem("tutorLearningMode",$("learningMode").value);document.documentElement.dataset.learningMode=$("learningMode").value;};document.documentElement.dataset.learningMode=saved;}
+if(current.role==="admin"){
+ adminTools();
+ const tab=$("adminTabButton");
+ if(tab){tab.classList.remove("hidden");tab.onclick=()=>{$("adminPanel").classList.toggle("hidden");tab.setAttribute("aria-expanded",String(!$("adminPanel").classList.contains("hidden")));};}
+ $("adminPanel")?.classList.add("hidden");
+}else{$("adminPanel")?.classList.add("hidden");$("adminTabButton")?.classList.add("hidden");studentTools();}
+
 })();
