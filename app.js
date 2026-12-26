@@ -34,6 +34,7 @@ function refreshAdminPanel(){
   saved=activeProfile.progress;
  }
  const admin=activeProfile.role==="admin";
+ const adminUnlocked=admin&&sessionStorage.getItem("tutorAdminUnlockedV1")==="yes";
  $("activeProfileLabel").textContent=activeProfile.name+(admin?" · Admin":"");
  const select=$("profileSelect");select.replaceChildren();
  profileStore.users.forEach(u=>{const o=document.createElement("option");o.value=u.id;o.textContent=u.name+(u.role==="admin"?" (Admin)":"");select.append(o);});
@@ -45,7 +46,7 @@ function refreshAdminPanel(){
  $("adminLessons").textContent=Object.values(window.TUTOR_LESSONS||{}).reduce((n,l)=>n+(l.sets||[]).length,0);
  $("adminXP").textContent=totals.xp;$("adminDone").textContent=totals.done;
  const list=$("adminUserList");list.replaceChildren();
- profileStore.users.forEach(u=>{const row=document.createElement("div");row.className="admin-user";const name=document.createElement("span");name.textContent=u.name+(u.role==="admin"?" · Admin":"");const stats=document.createElement("small");stats.textContent=(u.progress?.xp||0)+" XP · "+(u.progress?.done||0)+" పూర్తి";row.append(name,stats);if(u.role==="student"&&window.deleteTutorStudent){const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="Delete / తొలగించు";del.style.cssText="margin-top:8px;padding:8px 11px;font-size:12px";del.addEventListener("click",()=>window.deleteTutorStudent(u.id));row.append(del);}list.append(row);});
+ profileStore.users.forEach(u=>{const row=document.createElement("div");row.className="admin-user";const name=document.createElement("span");name.textContent=u.name+(u.role==="admin"?" · Admin":"");const stats=document.createElement("small");stats.textContent=(u.progress?.xp||0)+" XP · "+(u.progress?.done||0)+" పూర్తి";row.append(name,stats);if(adminUnlocked&&u.role==="student"&&window.deleteTutorStudent){const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="Delete / తొలగించు";del.style.cssText="margin-top:8px;padding:8px 11px;font-size:12px";del.addEventListener("click",()=>window.deleteTutorStudent(u.id));row.append(del);}list.append(row);});
 }
 // Expose the same refresh function to auth.js for immediate Admin-panel updates.
 window.refreshAdminPanel=refreshAdminPanel;
