@@ -61,5 +61,6 @@ const legacySelect=$("profileSelect");if(legacySelect){legacySelect.disabled=tru
 const tools=document.querySelector(".profile-tools");if(tools){tools.replaceChildren();const label=document.createElement("span");label.textContent=active.name+(active.role==="admin"?" · Admin":"");tools.append(label);}
 addAccountUI();addStudentSelfTools();
 $("adminTabButton")?.classList.remove("hidden");
+if(active.role==="admin"&&typeof refreshAdminPanel==="function")refreshAdminPanel();
 if(active.role==="admin"&&sessionStorage.getItem(ADMIN_UNLOCK)==="yes"){$("adminPanel")?.classList.remove("hidden");$("adminTabButton")?.setAttribute("aria-expanded","true");}
 })();
