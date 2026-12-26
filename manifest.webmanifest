@@ -1,1 +1,15 @@
-{"name":"Tamil Learning AI Voice Tutor","short_name":"Tamil Tutor","lang":"te","start_url":"./","scope":"./","display":"standalone","background_color":"#f6f5ff","theme_color":"#5b4bdb","description":"తెలుగు ద్వారా తమిళం నేర్చుకోండి"}
+{
+  "name":"Tamil Learning AI Voice Tutor",
+  "short_name":"Tamil Tutor",
+  "lang":"te",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "orientation":"portrait",
+  "background_color":"#f6f5ff",
+  "theme_color":"#5b4bdb",
+  "description":"తెలుగు ద్వారా తమిళం నేర్చుకోండి",
+  "icons":[
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
